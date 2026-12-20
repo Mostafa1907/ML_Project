@@ -50,11 +50,15 @@ with st.form('prediction_form'):
                 user_input[feature] = st.number_input(feature, value=0.0, step=1.0)
     with right:
         st.markdown('**Categorical Features**')
-        for feature, options in schema['input_categorical_features'].items():
+        INT_COLS = {'Age', 'Total_Purchases'}
+
+        for feature in schema['input_numerical_features']:
             if feature in HIDDEN_COLS:
-                user_input[feature] = options[0] if options else 'Unknown'
+                user_input[feature] = 0.0
+            elif feature in INT_COLS:
+                user_input[feature] = st.number_input(feature, value=0, step=1)
             else:
-                user_input[feature] = st.selectbox(feature, options if options else ['Unknown'])
+                user_input[feature] = st.number_input(feature, value=0.0, step=1.0)
     if schema['date_enabled']:
         user_date = st.date_input('Transaction Date')
     else:
