@@ -12,6 +12,12 @@ if not hasattr(_ct, '_RemainderColsList'):
 
 st.set_page_config(page_title='High-Income Customer Predictor', layout='centered')
 
+# Columns to hide from the UI (IDs and personal info)
+HIDDEN_COLS = {
+    'Transaction_ID', 'Customer_ID', 'Phone', 'Zipcode',
+    'Name', 'Email', 'Address'
+}
+
 @st.cache_resource
 def load_artifacts():
     model = joblib.load('high_income_pipeline.joblib')
@@ -35,11 +41,17 @@ with st.form('prediction_form'):
     with left:
         st.markdown('**Numerical Features**')
         for feature in schema['input_numerical_features']:
-            user_input[feature] = st.number_input(feature, value=0.0, step=1.0)
+            if feature in HIDDEN_COLS:
+                user_input[feature] = 0.0
+            else:
+                user_input[feature] = st.number_input(feature, value=0.0, step=1.0)
     with right:
         st.markdown('**Categorical Features**')
         for feature, options in schema['input_categorical_features'].items():
-            user_input[feature] = st.selectbox(feature, options if options else ['Unknown'])
+            if feature in HIDDEN_COLS:
+                user_input[feature] = options[0] if options else 'Unknown'
+            else:
+                user_input[feature] = st.selectbox(feature, options if options else ['Unknown'])
     if schema['date_enabled']:
         user_date = st.date_input('Transaction Date')
     else:
