@@ -12,7 +12,7 @@ if not hasattr(_ct, '_RemainderColsList'):
 
 st.set_page_config(page_title='High-Income Customer Predictor', layout='centered')
 
-# Columns to hide from the UI (IDs and personal info)
+# Columns to hide from the UI (IDs, personal info, and extra columns)
 HIDDEN_COLS = {
     'Transaction_ID', 'Customer_ID', 'Phone', 'Zipcode',
     'Name', 'Email', 'Address',
@@ -20,6 +20,8 @@ HIDDEN_COLS = {
     'City', 'State', 'Product_Brand', 'Product_Type', 'products',
     'Feedback', 'Order_Status', 'Shipping_Method', 'Ratings', 'Amount'
 }
+
+INT_COLS = {'Age', 'Total_Purchases'}
 
 @st.cache_resource
 def load_artifacts():
@@ -46,19 +48,17 @@ with st.form('prediction_form'):
         for feature in schema['input_numerical_features']:
             if feature in HIDDEN_COLS:
                 user_input[feature] = 0.0
-            else:
-                user_input[feature] = st.number_input(feature, value=0.0, step=1.0)
-    with right:
-        st.markdown('**Categorical Features**')
-        INT_COLS = {'Age', 'Total_Purchases'}
-
-        for feature in schema['input_numerical_features']:
-            if feature in HIDDEN_COLS:
-                user_input[feature] = 0.0
             elif feature in INT_COLS:
                 user_input[feature] = st.number_input(feature, value=0, step=1)
             else:
                 user_input[feature] = st.number_input(feature, value=0.0, step=1.0)
+    with right:
+        st.markdown('**Categorical Features**')
+        for feature, options in schema['input_categorical_features'].items():
+            if feature in HIDDEN_COLS:
+                user_input[feature] = options[0] if options else 'Unknown'
+            else:
+                user_input[feature] = st.selectbox(feature, options if options else ['Unknown'])
     if schema['date_enabled']:
         user_date = st.date_input('Transaction Date')
     else:
