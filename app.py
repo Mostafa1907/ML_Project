@@ -15,7 +15,10 @@ st.set_page_config(page_title='High-Income Customer Predictor', layout='centered
 # Columns to hide from the UI (IDs and personal info)
 HIDDEN_COLS = {
     'Transaction_ID', 'Customer_ID', 'Phone', 'Zipcode',
-    'Name', 'Email', 'Address'
+    'Name', 'Email', 'Address',
+    'Year', 'Month', 'Day', 'DayOfWeek', 'IsWeekend', 'Time',
+    'City', 'State', 'Product_Brand', 'Product_Type', 'products',
+    'Feedback', 'Order_Status', 'Shipping_Method', 'Ratings', 'Amount'
 }
 
 @st.cache_resource
